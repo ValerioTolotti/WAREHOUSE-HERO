@@ -1,8 +1,8 @@
 package model;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -11,6 +11,7 @@ public class FermoDeposito {
     private final List<Collo> giacenze;
 
     public FermoDeposito(int capacitaMassima) {
+        if (capacitaMassima <= 0) throw new IllegalArgumentException("Capacità non positiva");
         this.capacitaMassima = capacitaMassima;
         this.giacenze = new ArrayList<>();
     }
@@ -19,6 +20,7 @@ public class FermoDeposito {
         if (collo == null || giacenze.size() >= capacitaMassima) {
             return false;
         }
+        if (giacenze.stream().anyMatch(c -> c.getCodiceSeriale().equalsIgnoreCase(collo.getCodiceSeriale()))) return false;
         return giacenze.add(collo);
     }
     
@@ -45,17 +47,19 @@ public class FermoDeposito {
         if (testoFiltro == null || testoFiltro.isBlank()) {
             return getGiacenze(); // Restituisce una copia della lista originale se il filtro è vuoto o nullo
         }
-        String filtro = testoFiltro.toLowerCase();
+        String filtro = testoFiltro.toLowerCase(Locale.ROOT);
         //lo stream serve a filtrare la lista giacenze, confrontando il codice seriale e la marca con il filtro inserito
         return giacenze.stream()
-                .filter(collo -> collo.getCodiceSeriale().toLowerCase().contains(filtro)
-                          || collo.getMarca().toLowerCase().contains(filtro))
+                .filter(collo -> collo.getCodiceSeriale().toLowerCase(Locale.ROOT).contains(filtro)
+                          || collo.getMarca().toLowerCase(Locale.ROOT).contains(filtro))
                 .collect(Collectors.toList());
     }
 
     public List<Collo> getGiacenze() {
-        return Collections.unmodifiableList(giacenze);
+        return List.copyOf(giacenze);
     }
+
+    public int getCapacitaMassima() { return capacitaMassima; }
 
     public int getNumeroColli() {
         return giacenze.size();

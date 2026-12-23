@@ -1,12 +1,15 @@
 package model;
 
 import java.util.Objects;
+import java.util.Locale;
 
 public class Collo {
     private final String codiceSeriale; //non cambia mai, quindi final
     private final String marca;
     private final boolean urgente;
     private int tempoRimanenteSec; // usato solo se urgente == true
+
+    private boolean scannerizzato;
 
     //collo standard
     
@@ -19,8 +22,11 @@ public class Collo {
     public Collo(String codiceSeriale, String marca, boolean urgente, int tempoRimanenteSec) {
         this.codiceSeriale = Objects.requireNonNull(codiceSeriale, "Il seriale non può essere nullo");
         this.marca = Objects.requireNonNull(marca, "La marca non può essere nulla");
+        if (codiceSeriale.isBlank() || marca.isBlank()) {
+            throw new IllegalArgumentException("Seriale e marca obbligatori");
+        }
         this.urgente = urgente;
-        this.tempoRimanenteSec = Math.max(0, tempoRimanenteSec); //per evitare valori negativi
+        this.tempoRimanenteSec = urgente ? Math.max(0, tempoRimanenteSec) : 0; //per evitare valori negativi
     }
 
     public String getCodiceSeriale() {
@@ -42,6 +48,7 @@ public class Collo {
     //decrementa il tempo rimanente solo se urgente e se il tempo rimanente è maggiore di 0
     
     public void decrementaTempo(int secondi) {
+        if (secondi < 0) throw new IllegalArgumentException("Tempo negativo");
         if (urgente && tempoRimanenteSec > 0) {
             tempoRimanenteSec = Math.max(0, tempoRimanenteSec - secondi);
         }
@@ -50,6 +57,11 @@ public class Collo {
     public boolean isScaduto() {
         return urgente && tempoRimanenteSec == 0;
     }
+
+    public boolean isScannerizzato() { return scannerizzato; }
+
+    /** Registra la lettura del codice a barre. */
+    public void scannerizza() { scannerizzato = true; }
 
     @Override //utilizzo equals perchè voglio confrontare due oggetti Collo e non dei singoli parametri
     public boolean equals(Object o) {
@@ -62,7 +74,7 @@ public class Collo {
 
     @Override
     public int hashCode() {
-        return Objects.hash(codiceSeriale.toLowerCase(), marca.toLowerCase());
+        return Objects.hash(codiceSeriale.toLowerCase(Locale.ROOT), marca.toLowerCase(Locale.ROOT));
     }
 
     @Override
