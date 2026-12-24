@@ -32,8 +32,6 @@ pom.xml.next
 release.properties
 
 # File locali e preferenze di Eclipse
-.classpath
-.project
 .settings/
 .metadata/
 bin/

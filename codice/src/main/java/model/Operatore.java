@@ -1,6 +1,7 @@
 package model;
 
 import java.util.Optional;
+import java.util.Objects;
 
 public class Operatore {
     private int x;
@@ -19,7 +20,7 @@ public class Operatore {
     
     //la gestione degli ostacoli avviene in un'altra classe
     public void muovi(Direzione nuovaDir, int nuovaX, int nuovaY) {
-        this.direzione = nuovaDir;
+        this.direzione = Objects.requireNonNull(nuovaDir);
         this.x = nuovaX;
         this.y = nuovaY;
     }
@@ -43,7 +44,7 @@ public class Operatore {
     }
 
     public void aggiungiXp(int punti) {
-        this.xpTotali = Math.max(0, this.xpTotali + punti);
+        this.xpTotali = (int) Math.max(0, Math.min(Integer.MAX_VALUE, (long) this.xpTotali + punti));
     }
 
     public int getX() { return x; }
