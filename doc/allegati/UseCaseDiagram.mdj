@@ -1320,7 +1320,7 @@
 											"top": 339.5,
 											"width": 113,
 											"height": 13,
-											"text": "Scansionare Collo"
+											"text": "Sparare Collo"
 										},
 										{
 											"_type": "LabelView",
@@ -1353,7 +1353,7 @@
 									"font": "Arial;13;0",
 									"left": 913.5,
 									"top": 332.5,
-									"width": 123.419921875,
+									"width": 123,
 									"height": 25,
 									"stereotypeLabel": {
 										"$ref": "AAAAAAGh7kZ9pinddCo="
@@ -9514,102 +9514,6 @@
 							},
 							"lineStyle": 1,
 							"points": "1206:419;1134:451"
-						},
-						{
-							"_type": "UMLIncludeView",
-							"_id": "AAAAAAGiqL8MkyXYMXQ=",
-							"_parent": {
-								"$ref": "AAAAAAGh7ikleyienCQ="
-							},
-							"model": {
-								"$ref": "AAAAAAGiqL8MkiXWyoc="
-							},
-							"subViews": [
-								{
-									"_type": "EdgeLabelView",
-									"_id": "AAAAAAGiqL8MkyXZAw0=",
-									"_parent": {
-										"$ref": "AAAAAAGiqL8MkyXYMXQ="
-									},
-									"model": {
-										"$ref": "AAAAAAGiqL8MkiXWyoc="
-									},
-									"visible": false,
-									"font": "Arial;13;0",
-									"left": 1064,
-									"top": 407,
-									"height": 13,
-									"alpha": 1.5707963267948966,
-									"distance": 15,
-									"hostEdge": {
-										"$ref": "AAAAAAGiqL8MkyXYMXQ="
-									},
-									"edgePosition": 1
-								},
-								{
-									"_type": "EdgeLabelView",
-									"_id": "AAAAAAGiqL8MkyXa5hk=",
-									"_parent": {
-										"$ref": "AAAAAAGiqL8MkyXYMXQ="
-									},
-									"model": {
-										"$ref": "AAAAAAGiqL8MkiXWyoc="
-									},
-									"font": "Arial;13;0",
-									"left": 1048,
-									"top": 384,
-									"width": 55.65625,
-									"height": 13,
-									"alpha": 4.931880909601322,
-									"distance": 10.44030650891055,
-									"hostEdge": {
-										"$ref": "AAAAAAGiqL8MkyXYMXQ="
-									},
-									"edgePosition": 1,
-									"text": "«include»"
-								},
-								{
-									"_type": "EdgeLabelView",
-									"_id": "AAAAAAGiqL8MkyXbzvg=",
-									"_parent": {
-										"$ref": "AAAAAAGiqL8MkyXYMXQ="
-									},
-									"model": {
-										"$ref": "AAAAAAGiqL8MkiXWyoc="
-									},
-									"visible": false,
-									"font": "Arial;13;0",
-									"left": 1079,
-									"top": 380,
-									"height": 13,
-									"alpha": -1.5707963267948966,
-									"distance": 15,
-									"hostEdge": {
-										"$ref": "AAAAAAGiqL8MkyXYMXQ="
-									},
-									"edgePosition": 1
-								}
-							],
-							"font": "Arial;13;0",
-							"head": {
-								"$ref": "AAAAAAGh7kZ9pinblHc="
-							},
-							"tail": {
-								"$ref": "AAAAAAGh7uen7grBAh0="
-							},
-							"lineStyle": 1,
-							"points": "1091:551;1072:400;1006:363",
-							"showVisibility": true,
-							"showProperty": false,
-							"nameLabel": {
-								"$ref": "AAAAAAGiqL8MkyXZAw0="
-							},
-							"stereotypeLabel": {
-								"$ref": "AAAAAAGiqL8MkyXa5hk="
-							},
-							"propertyLabel": {
-								"$ref": "AAAAAAGiqL8MkyXbzvg="
-							}
 						}
 					]
 				},
@@ -10084,7 +9988,7 @@
 					"_parent": {
 						"$ref": "AAAAAAGh7ikleyid8rY="
 					},
-					"name": "Scansionare Collo"
+					"name": "Sparare Collo"
 				},
 				{
 					"_type": "UMLUseCase",
@@ -10245,19 +10149,6 @@
 							},
 							"target": {
 								"$ref": "AAAAAAGh7vLz+gvURwA="
-							}
-						},
-						{
-							"_type": "UMLInclude",
-							"_id": "AAAAAAGiqL8MkiXWyoc=",
-							"_parent": {
-								"$ref": "AAAAAAGh7uen7gq/xYU="
-							},
-							"source": {
-								"$ref": "AAAAAAGh7uen7gq/xYU="
-							},
-							"target": {
-								"$ref": "AAAAAAGh7kZ9pinZ/HE="
 							}
 						}
 					]
