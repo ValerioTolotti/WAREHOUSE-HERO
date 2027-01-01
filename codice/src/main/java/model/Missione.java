@@ -1,6 +1,9 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -19,6 +22,8 @@ public class Missione {
     private final List<Ordine> ordini;
     private final int xpInizio;
     private int errori;
+    private int tempoTrascorso;
+    public static final int PENALITA_SCADENZA = 20;
 
     private Missione(int numero, Operatore operatore, FermoDeposito deposito, List<Camion> camion,
                      List<Ordine> ordini, int xpInizio, int errori) {
@@ -39,12 +44,21 @@ public class Missione {
         op.aggiungiXp(xp);
         List<Ordine> ordini = new ArrayList<>();
         int quantita = 4 + Math.min(numero - 1, 4);
+        List<Integer> indici = new ArrayList<>();
+        for (int i = 1; i <= quantita; i++) indici.add(i);
+        Collections.shuffle(indici, random);
+        Set<Integer> urgenti = new HashSet<>(indici.subList(0, Math.min(quantita, numero < 3 ? 2 : 3)));
+        int durataUrgente = 120;
         for (int i = 1; i <= quantita; i++) {
             String seriale = String.format("M%03d-%02d", numero, i);
             String marca = MARCHE[random.nextInt(MARCHE.length)];
             String destinazione = random.nextBoolean() ? "P1" : "P2";
-            camion.get(0).riceviCollo(new Collo(seriale, marca));
-            ordini.add(new Ordine("O-" + seriale, marca, seriale, 40, destinazione, false, 0));
+            boolean urgente = urgenti.contains(i);
+            int scadenza = urgente ? durataUrgente : 0;
+            if (urgente) durataUrgente += 30;
+            camion.get(0).riceviCollo(new Collo(seriale, marca, urgente, scadenza));
+            ordini.add(new Ordine("O-" + seriale, marca, seriale, urgente ? 70 : 40,
+                    destinazione, urgente, scadenza));
         }
         return new Missione(numero, op, new FermoDeposito(CAPACITA_DEPOSITO), camion, ordini, xp, 0);
     }
@@ -114,6 +128,42 @@ public class Missione {
         ordine.get().segnaCompletato();
         operatore.aggiungiXp(ordine.get().getRicompensaXp());
         return RisultatoAzione.ok("Consegna corretta! +" + ordine.get().getRicompensaXp() + " XP.");
+    }
+
+    /**
+     * Aggiorna il tempo reale di gioco, non quello trascorso in pausa.
+     * Ogni ordine scaduto è penalizzato una sola volta e il suo collo viene rimosso.
+     */
+    public void gestisciScadenze(int secondi) {
+        if (secondi < 0) throw new IllegalArgumentException("Tempo negativo");
+        if (isConclusa() || secondi == 0) return;
+        tempoTrascorso = (int) Math.min(Integer.MAX_VALUE, (long) tempoTrascorso + secondi);
+        List<Collo> colliAttivi = new ArrayList<>(getColliInArrivo());
+        colliAttivi.addAll(deposito.getGiacenze());
+        operatore.getColloTrasportato().ifPresent(colliAttivi::add);
+        for (Collo collo : colliAttivi) collo.decrementaTempo(secondi);
+        for (Ordine ordine : ordini) {
+            if (ordine.isAttivo() && ordine.isScaduto(tempoTrascorso)) {
+                ordine.segnaScaduto();
+                operatore.aggiungiXp(-PENALITA_SCADENZA);
+                String seriale = ordine.getSerialeRichiesto();
+                for (Camion c : camion) c.rilasciaCollo(seriale);
+                deposito.prelevaPerSeriale(seriale);
+                if (operatore.getColloTrasportato().filter(c ->
+                        c.getCodiceSeriale().equalsIgnoreCase(seriale)).isPresent()) operatore.rilasciaCollo();
+            }
+        }
+    }
+
+    public int getUrgentiScaduti() {
+        return (int) ordini.stream().filter(o -> o.getStato() == StatoOrdine.SCADUTO).count();
+    }
+
+    public int getTempoTrascorso() { return tempoTrascorso; }
+
+    public ReportMissione generaReport() {
+        return new ReportMissione(numero, getConsegneCorrette(), errori, getUrgentiScaduti(),
+                tempoTrascorso, operatore.getXpTotali() - xpInizio, operatore.getXpTotali());
     }
 
     public Optional<Camion> camionAllaPorta(TipoCamion tipo) {
