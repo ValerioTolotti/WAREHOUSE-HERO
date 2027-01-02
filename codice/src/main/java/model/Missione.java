@@ -63,6 +63,19 @@ public class Missione {
         return new Missione(numero, op, new FermoDeposito(CAPACITA_DEPOSITO), camion, ordini, xp, 0);
     }
 
+    /** Ricostruisce una missione a partire dai dati caricati dalla persistenza. */
+    public static Missione ripristina(int numero, Operatore operatore, FermoDeposito deposito,
+                                     List<Camion> camion, List<Ordine> ordini, int xpInizio,
+                                     int errori, int tempoTrascorso) {
+        if (numero < 1 || xpInizio < 0 || errori < 0 || tempoTrascorso < 0 || ordini.isEmpty())
+            throw new IllegalArgumentException("Dati missione non validi");
+        Missione m = new Missione(numero, operatore, deposito, camion, ordini, xpInizio, errori);
+        if (!m.mappa.getCella(operatore.getX(), operatore.getY()).isPercorribile())
+            throw new IllegalArgumentException("Posizione non valida");
+        m.tempoTrascorso = tempoTrascorso;
+        return m;
+    }
+
     public boolean muovi(Direzione direzione) { return !isConclusa() && mappa.muovi(operatore, direzione); }
 
     /** Ritira da un camion in arrivo, solo a mani libere e dalla porta. */

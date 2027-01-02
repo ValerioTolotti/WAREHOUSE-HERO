@@ -7,12 +7,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.*;
 import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /** Persistenza SQLite locale. Un aggiornamento atomico conserva l'intera partita. */
 public class GestoreSalvataggi {
+    /** Sempre tre decimali: le date restano ordinabili come testo nelle query. */
+    private static final DateTimeFormatter FORMATO_DATA =
+            new DateTimeFormatterBuilder().appendInstant(3).toFormatter();
     private final String url;
     private final CodecPartita codec = new CodecPartita();
 
@@ -54,7 +59,7 @@ public class GestoreSalvataggi {
                 p.setInt(4, partita.getLivello());
                 p.setInt(5, partita.getMissione().getNumero());
                 p.setString(6, partita.getStato().name());
-                p.setString(7, Instant.now().toString());
+                p.setString(7, FORMATO_DATA.format(Instant.now()));
                 p.setString(8, snapshot);
                 p.executeUpdate();
                 c.commit();

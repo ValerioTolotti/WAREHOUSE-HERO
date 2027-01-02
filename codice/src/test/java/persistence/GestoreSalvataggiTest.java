@@ -31,4 +31,19 @@ class GestoreSalvataggiTest {
         assertEquals(StatoPartita.IN_PAUSA, ricostruita.getStato());
         assertTrue(db.carica("inesistente").isEmpty());
     }
+    @Test void fallimentoTransazioneConservaSalvataggioPrecedente() throws Exception {
+        Path file = temp.resolve("rollback.db");
+        GestoreSalvataggi db = new GestoreSalvataggi(file);
+        Partita p = Partita.nuova("Test",new Random(3));
+        db.salva(p);
+        // Il trigger simula un errore imposto dal database durante un UPDATE.
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + file);
+             java.sql.Statement s = c.createStatement()) {
+            s.executeUpdate("CREATE TRIGGER test_errore BEFORE UPDATE ON partite "
+                    + "BEGIN SELECT RAISE(ABORT, 'errore simulato'); END");
+        }
+        p.aggiorna(25);
+        assertThrows(java.sql.SQLException.class, () -> db.salva(p));
+        assertEquals(0, db.carica(p.getId()).orElseThrow().getMissione().getTempoTrascorso());
+    }
 }

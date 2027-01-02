@@ -51,4 +51,32 @@ class PartitaTest {
         assertEquals(xp, p.getXp());
         assertEquals(0, p.getMissione().getConsegneCorrette());
     }
+    @Test void erroreRipetutoCausaGameOverEColloRimaneInMano() {
+        Partita p = Partita.nuova("Test", new Random(4));
+        Missione m = p.getMissione();
+        Ordine o = m.getOrdini().get(0);
+        m.getOperatore().muovi(Direzione.GIU, 2, 3);
+        assertTrue(p.ritiraCollo(o.getSerialeRichiesto()).riuscita());
+        m.getOperatore().muovi(Direzione.GIU, 14, o.getIdCamion().equals("P1") ? 7 : 3);
+        for (int i=0;i<5;i++) assertFalse(p.consegnaCollo().riuscita());
+        assertEquals(StatoPartita.GAME_OVER,p.getStato());
+        assertTrue(m.getOperatore().staTrasportandoCollo());
+        assertFalse(p.consegnaCollo().riuscita());
+        assertEquals(5,m.getErrori());
+        assertEquals(0,p.getXp());
+    }
+
+    @Test void scadenzaRimuoveGiacenzaEMantieneColliNormali() {
+        Partita p = Partita.nuova("Test",new Random(7));
+        Missione m = p.getMissione();
+        Ordine o = m.getOrdini().stream().filter(Ordine::isUrgente).findFirst().orElseThrow();
+        m.getOperatore().muovi(Direzione.GIU,2,3);
+        assertTrue(p.ritiraCollo(o.getSerialeRichiesto()).riuscita());
+        m.getOperatore().muovi(Direzione.GIU,8,1);
+        assertTrue(p.depositaCollo().riuscita());
+        p.aggiorna(o.getScadenza());
+        assertEquals(0,m.getDeposito().getNumeroColli());
+        assertEquals(StatoOrdine.SCADUTO,o.getStato());
+        assertEquals(2,m.getColliInArrivo().stream().filter(c -> !c.isUrgente()).count());
+    }
 }
