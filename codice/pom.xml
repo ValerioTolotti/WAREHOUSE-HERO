@@ -47,18 +47,6 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- JavaFX -->
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-controls</artifactId>
-      <version>21.0.5</version>
-    </dependency>
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-fxml</artifactId>
-      <version>21.0.5</version>
-    </dependency>
-
     <!-- Database embedded: nessun server richiesto -->
     <dependency>
       <groupId>org.xerial</groupId>
@@ -85,15 +73,6 @@
         <plugin>
           <artifactId>maven-clean-plugin</artifactId>
           <version>3.4.0</version>
-        </plugin>
-        <plugin>
-          <groupId>org.openjfx</groupId>
-          <artifactId>javafx-maven-plugin</artifactId>
-          <version>0.0.8</version>
-          <configuration>
-            <!-- Aggiorna con il package e il nome reale della vostra classe Main -->
-            <mainClass>tuo.package.Main</mainClass>
-          </configuration>
         </plugin>
         <plugin>
           <artifactId>maven-resources-plugin</artifactId>
@@ -129,5 +108,15 @@
         </plugin>
       </plugins>
     </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>app.WarehouseApp</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
   </build>
 </project>
