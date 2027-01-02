@@ -14,6 +14,7 @@ public class GestorePartita {
     private final ClassificaXP classifica;
     private Partita partita;
     private boolean salvataggioAutomaticoDaFare;
+    private final AscoltatoreStatoPartita ascoltatore = this::statoCambiato;
 
     public GestorePartita(GestoreSalvataggi salvataggi) {
         this.salvataggi = Objects.requireNonNull(salvataggi);
@@ -21,14 +22,12 @@ public class GestorePartita {
     }
 
     public Partita avviaNuovaPartita(String nome) {
-        this.partita = Partita.nuova(nome, new Random());
-        salvataggioAutomaticoDaFare = false;
+        registraPartita(Partita.nuova(nome, new Random()));
         return partita;
     }
 
     public Partita caricaPartita(String id) throws SQLException, IOException {
-        this.partita = salvataggi.carica(id).orElseThrow(() -> new IOException("Partita non trovata."));
-        salvataggioAutomaticoDaFare = false;
+        registraPartita(salvataggi.carica(id).orElseThrow(() -> new IOException("Partita non trovata.")));
         return partita;
     }
 
@@ -42,20 +41,32 @@ public class GestorePartita {
         salvataggioAutomaticoDaFare = false;
     }
 
-    /** Segnala al controller il nuovo stato per salvare automaticamente. */
-    public void controllaFineMissione(StatoPartita prima) {
-        if (prima == StatoPartita.IN_CORSO && (partita.getStato() == StatoPartita.MISSIONE_CONCLUSA
-                || partita.getStato() == StatoPartita.GAME_OVER)) salvataggioAutomaticoDaFare = true;
+    /** Collega l'osservatore alla nuova partita, staccandolo dalla precedente. */
+    private void registraPartita(Partita nuova) {
+        if (partita != null) partita.rimuoviAscoltatore(ascoltatore);
+        partita = nuova;
+        partita.aggiungiAscoltatore(ascoltatore);
+        salvataggioAutomaticoDaFare = false;
+    }
+
+    private void statoCambiato(Partita sorgente, StatoPartita prima, StatoPartita dopo) {
+        if (sorgente == partita && prima == StatoPartita.IN_CORSO
+                && (dopo == StatoPartita.MISSIONE_CONCLUSA || dopo == StatoPartita.GAME_OVER)) {
+            salvataggioAutomaticoDaFare = true;
+        } else if (sorgente == partita && prima == StatoPartita.MISSIONE_CONCLUSA) {
+            // Nuovo turno: non deve ereditare una richiesta rimasta in sospeso.
+            salvataggioAutomaticoDaFare = false;
+        }
     }
 
     public boolean deveSalvareAutomaticamente() { return salvataggioAutomaticoDaFare; }
 
     public void aggiorna(int secondi) {
-        if (partita == null) return;
-        StatoPartita prima = partita.getStato();
-        partita.aggiorna(secondi);
-        controllaFineMissione(prima);
+        if (partita != null) partita.aggiorna(secondi);
     }
 
-    public ReportMissione visualizzaReport() { return partita.getMissione().generaReport(); }
+    public ReportMissione visualizzaReport() {
+        if (partita == null) throw new IllegalStateException("Nessuna partita attiva");
+        return partita.getMissione().generaReport();
+    }
 }
